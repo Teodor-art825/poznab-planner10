@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Жизнь в Познани — Финансовый планер</title>
+  <meta name="description" content="Финансовый планер для жизни в Познани, Польша" />
+  <meta name="theme-color" content="#0f0f13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Познань PLN" />
+  <link rel="manifest" href="manifest.json" />
+  <!-- Apple touch icon fallback via SVG data URI -->
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a22;
+      --border: #2a2a38;
+      --text: #f0ede8;
+      --muted: #888;
+      --gold: #e8c547;
+      --green: #6fcf97;
+      --blue: #56ccf2;
+      --orange: #f2994a;
+      --red: #eb5757;
+      --purple: #9b51e0;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: Georgia, 'Times New Roman', serif; }
+    body { overflow-x: hidden; }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #1a1a22 0%, #12121a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 18px 14px;
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .header-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .header-sub { font-size: 10px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 3px; font-family: sans-serif; }
+    .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .badge { background: var(--gold); color: var(--bg); border-radius: 7px; padding: 6px 14px; font-family: sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+    .tabs { max-width: 680px; margin: 12px auto 0; display: flex; gap: 4px; }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid #333; border-radius: 6px;
+      padding: 6px 18px; font-family: sans-serif; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+
+    /* CONTENT */
+    .content { max-width: 680px; margin: 0 auto; padding: 22px 16px 80px; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 18px 18px; margin-bottom: 14px;
+    }
+    .label-sm { font-family: sans-serif; font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+
+    /* INCOME */
+    .income-row { display: flex; align-items: center; gap: 14px; }
+    input[type=range] { flex: 1; accent-color: var(--gold); height: 6px; cursor: pointer; }
+    .income-val {
+      background: var(--bg); border: 1px solid var(--gold); border-radius: 8px;
+      padding: 6px 12px; font-family: sans-serif; font-weight: 700; font-size: 17px;
+      color: var(--gold); min-width: 130px; text-align: right; white-space: nowrap;
+    }
+
+    /* SUMMARY GRID */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .sum-card { background: var(--surface); border-radius: 11px; padding: 14px 10px; text-align: center; border: 1px solid transparent; }
+    .sum-label { font-family: sans-serif; font-size: 9px; letter-spacing: 2px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+    .sum-val { font-family: sans-serif; font-size: 16px; font-weight: 700; }
+
+    /* PROGRESS */
+    .prog-bar-bg { height: 7px; background: #222; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .prog-bar { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    /* CATEGORY */
+    .cat-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .cat-left { display: flex; align-items: center; gap: 9px; }
+    .cat-icon { font-size: 18px; }
+    .cat-name { font-family: sans-serif; font-size: 13px; font-weight: 600; }
+    .cat-pct { border-radius: 99px; padding: 1px 8px; font-family: sans-serif; font-size: 11px; font-weight: 700; }
+    .cat-right { display: flex; align-items: center; gap: 7px; }
+    .cat-input {
+      background: var(--bg); border: 1px solid #333; border-radius: 6px;
+      color: var(--text); font-family: sans-serif; font-size: 14px; font-weight: 700;
+      padding: 4px 9px; width: 88px; text-align: right; outline: none;
+      -moz-appearance: textfield;
+    }
+    .cat-input::-webkit-outer-spin-button, .cat-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .cat-unit { font-family: sans-serif; font-size: 12px; color: #666; }
+    .cat-mini-bg { height: 4px; background: #222; border-radius: 99px; overflow: hidden; }
+    .cat-mini-bar { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* SALARIES */
+    .sal-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #222; font-family: sans-serif; font-size: 13px; }
+    .sal-row:last-child { border-bottom: none; }
+    .sal-note { margin-top: 10px; font-family: sans-serif; font-size: 11px; color: #555; }
+
+    /* TIPS */
+    .tip-highlight {
+      background: linear-gradient(135deg, #1e1c12, #1a1a22);
+      border: 1px solid var(--gold); border-radius: 13px; padding: 18px 18px; margin-bottom: 14px;
+    }
+    .tip-rotating { font-size: 14px; line-height: 1.65; }
+    .tip-section { background: var(--surface); border-radius: 13px; padding: 16px 18px; margin-bottom: 10px; }
+    .tip-sec-title { display: flex; align-items: center; gap: 9px; font-family: sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+    .tip-list { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+    .tip-list li { font-family: sans-serif; font-size: 13px; color: #c0bcb5; line-height: 1.5; }
+
+    /* PWA install banner */
+    #install-banner {
+      display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: var(--bg); border-radius: 99px;
+      padding: 10px 22px; font-family: sans-serif; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(232,197,71,0.35); z-index: 999;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-sub">Финансовый планер</div>
+      <h1>Жизнь в Познани</h1>
+    </div>
+    <div class="badge">🇵🇱 Познань, PLN</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('budget')">Бюджет</button>
+    <button class="tab-btn" onclick="switchTab('tips')">Советы</button>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<button id="install-banner" onclick="installApp()">📲 Добавить на экран</button>
+
+<script>
+const CATEGORIES = [
+  { id:"housing",       label:"Жильё",       icon:"🏠", color:"#e8c547", def:2200 },
+  { id:"food",          label:"Продукты",     icon:"🛒", color:"#6fcf97", def:900  },
+  { id:"transport",     label:"Транспорт",    icon:"🚌", color:"#56ccf2", def:320  },
+  { id:"utilities",     label:"Коммуналка",   icon:"💡", color:"#f2994a", def:450  },
+  { id:"health",        label:"Здоровье",     icon:"💊", color:"#eb5757", def:200  },
+  { id:"entertainment", label:"Досуг",        icon:"🎭", color:"#9b51e0", def:400  },
+  { id:"clothing",      label:"Одежда",       icon:"👕", color:"#219653", def:300  },
+  { id:"savings",       label:"Накопления",   icon:"💰", color:"#27ae60", def:500  },
+  { id:"other",         label:"Прочее",       icon:"📦", color:"#828282", def:250  },
+];
+
+const TIPS = [
+  "Карта MPK (месячный проездной) стоит ~114 zł — выгодна при частых поездках.",
+  "Biedronka и Lidl — самые дешевые сети супермаркетов в Познани.",
+  "ZUS для ФЛП: ~1600 zł в месяц (или льготный тариф ~400 zł первые 2 года).",
+  "Аренда 2-комнатной квартиры: 2000–3500 zł + коммуналка ~400–600 zł.",
+  "NFZ — бесплатная медицина при официальной занятости, иначе частная ~100–250 zł/визит.",
+  "Targ przy Kaponierze — свежие продукты дешевле супермаркетов на 20–30%.",
+  "Stary Browar и Galeria Malta — торговые центры, сезонные скидки до 70%.",
+  "Bolt и Uber — такси дешевле всего в непиковые часы.",
+];
+
+const SALARIES = [
+  ["Минимальная (brutto)", "4 666 zł"],
+  ["Средняя по городу",    "~7 500 zł"],
+  ["IT-специалист",        "10 000–20 000 zł"],
+  ["Автомеханик / мастер", "5 000–9 000 zł"],
+  ["Менеджер среднего звена","8 000–14 000 zł"],
+];
+
+const TIP_SECTIONS = [
+  { title:"Жильё", icon:"🏠", color:"#e8c547", items:[
+    "Śródmieście и Jeżyce — центральные районы, дороже.",
+    "Rataje, Piątkowo — спальники, аренда на 20–30% ниже.",
+    "Искать жильё: OLX.pl, Otodom.pl, Gratka.pl.",
+    "Договор аренды (umowa najmu) — обязательно письменно.",
+    "Депозит (kaucja) — обычно 1–2 месяца аренды.",
+  ]},
+  { title:"Налоги и легализация", icon:"📋", color:"#56ccf2", items:[
+    "PESEL — первый документ, получить в Urzędzie Miasta.",
+    "Для работы по UoP — NIP и konto bankowe.",
+    "Самозанятость (JDG): регистрация в CEIDG бесплатна.",
+    "Podatek dochodowy: 12% до 120 000 zł, 32% выше.",
+    "Рекомендую бухгалтера (księgowa): ~200–400 zł/месяц.",
+  ]},
+  { title:"Банки", icon:"🏦", color:"#6fcf97", items:[
+    "PKO BP, Santander, mBank, ING — крупнейшие.",
+    "Revolut и Wise — удобны для переводов в валюте.",
+    "Konto osobiste часто бесплатно при обороте от 1000 zł.",
+    "BLIK — польская система мгновенных платежей, везде принимают.",
+  ]},
+  { title:"Транспорт", icon:"🚌", color:"#f2994a", items:[
+    "MPK Poznań — трамваи и автобусы, сеть плотная.",
+    "Мобильное приложение: jakdojade.pl для маршрутов.",
+    "Велопрокат Poznań Bike: сезонный абонемент ~70 zł.",
+    "Poznań → Варшава на PKP: ~80–150 zł в зависимости от класса.",
+  ]},
+  { title:"Медицина", icon:"💊", color:"#eb5757", items:[
+    "NFZ: бесплатная при умове о праце или уплате ZUS.",
+    "Запись к врачу через телефон или приложение NFZ.",
+    "Частная клиника: первичный приём ~100–200 zł.",
+    "Аптеки: doz.pl, Apteka Melissa — заказ онлайн с доставкой.",
+  ]},
+];
+
+// State
+let income = 7000;
+let expenses = Object.fromEntries(CATEGORIES.map(c => [c.id, c.def]));
+let activeTab = 'budget';
+let tipIndex = 0;
+
+function fmt(n) { return n.toLocaleString('pl-PL'); }
+
+function renderBudget() {
+  const total = Object.values(expenses).reduce((a,b) => a+b, 0);
+  const balance = income - total;
+  const savRate = income > 0 ? Math.round((balance/income)*100) : 0;
+  const usedPct = income > 0 ? Math.min(100, Math.round((total/income)*100)) : 0;
+  const balColor = balance >= 0 ? '#6fcf97' : '#eb5757';
+  const maxVal = Math.max(...Object.values(expenses), 1);
+
+  let html = `
+  <!-- Income -->
+  <div class="card">
+    <div class="label-sm">Доход в месяц</div>
+    <div class="income-row">
+      <input type="range" min="2000" max="25000" step="100" value="${income}"
+        oninput="setIncome(this.value)" />
+      <div class="income-val">${fmt(income)} zł</div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="sum-card" style="border-color:#eb575733">
+      <div class="sum-label">Расходы</div>
+      <div class="sum-val" style="color:#eb5757">${fmt(total)} zł</div>
+    </div>
+    <div class="sum-card" style="border-color:${balColor}33">
+      <div class="sum-label">Остаток</div>
+      <div class="sum-val" style="color:${balColor}">${fmt(balance)} zł</div>
+    </div>
+    <div class="sum-card" style="border-color:${savRate>=20?'#6fcf97':savRate>=10?'#e8c547':'#eb5757'}33">
+      <div class="sum-label">Сбережения</div>
+      <div class="sum-val" style="color:${savRate>=20?'#6fcf97':savRate>=10?'#e8c547':'#eb5757'}">${savRate}%</div>
+    </div>
+  </div>
+
+  <!-- Total progress -->
+  <div class="card" style="padding:14px 18px">
+    <div style="display:flex;justify-content:space-between;font-family:sans-serif;font-size:12px;color:#888">
+      <span>Использовано бюджета</span><span>${usedPct}%</span>
+    </div>
+    <div class="prog-bar-bg">
+      <div class="prog-bar" style="width:${usedPct}%;background:${balance>=0?'linear-gradient(90deg,#e8c547,#6fcf97)':'linear-gradient(90deg,#e8c547,#eb5757)'}"></div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  `;
+
+  CATEGORIES.forEach(cat => {
+    const val = expenses[cat.id];
+    const pct = income > 0 ? Math.round((val/income)*100) : 0;
+    const barW = Math.round((val/maxVal)*100);
+    html += `
+    <div class="card" style="padding:15px 18px">
+      <div class="cat-row">
+        <div class="cat-left">
+          <span class="cat-icon">${cat.icon}</span>
+          <span class="cat-name">${cat.label}</span>
+          <span class="cat-pct" style="background:${cat.color}22;color:${cat.color}">${pct}%</span>
+        </div>
+        <div class="cat-right">
+          <input class="cat-input" type="number" min="0" value="${val}"
+            oninput="setExpense('${cat.id}', this.value)" />
+          <span class="cat-unit">zł</span>
+        </div>
+      </div>
+      <div class="cat-mini-bg">
+        <div class="cat-mini-bar" style="width:${barW}%;background:${cat.color}"></div>
+      </div>
+    </div>`;
+  });
+
+  // Salaries
+  html += `<div class="card" style="margin-top:4px">
+    <div class="label-sm">Ориентиры зарплат в Познани (2025)</div>`;
+  SALARIES.forEach(([role, sal]) => {
+    html += `<div class="sal-row"><span style="color:#aaa">${role}</span><span style="color:#e8c547;font-weight:700">${sal}</span></div>`;
+  });
+  html += `<div class="sal-note">* Нетто (на руки) ≈ brutto × 0.72 при трудовом договоре</div></div>`;
+
+  return html;
+}
+
+function renderTips() {
+  let html = `
+  <div class="tip-highlight">
+    <div class="label-sm" style="color:#e8c547">💡 Совет дня</div>
+    <div class="tip-rotating" id="tip-text">${TIPS[tipIndex]}</div>
+  </div>`;
+
+  TIP_SECTIONS.forEach(sec => {
+    html += `<div class="tip-section" style="border:1px solid ${sec.color}33">
+      <div class="tip-sec-title" style="color:${sec.color}"><span>${sec.icon}</span>${sec.title}</div>
+      <ul class="tip-list">`;
+    sec.items.forEach(item => { html += `<li>${item}</li>`; });
+    html += `</ul></div>`;
+  });
+  return html;
+}
+
+function render() {
+  document.getElementById('content').innerHTML =
+    activeTab === 'budget' ? renderBudget() : renderTips();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  render();
+}
+
+function setIncome(val) {
+  income = parseInt(val) || 0;
+  render();
+}
+
+function setExpense(id, val) {
+  expenses[id] = Math.max(0, parseInt(val) || 0);
+  render();
+}
+
+// Rotating tips
+setInterval(() => {
+  tipIndex = (tipIndex + 1) % TIPS.length;
+  const el = document.getElementById('tip-text');
+  if (el) el.textContent = TIPS[tipIndex];
+}, 5000);
+
+// PWA install
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'block';
+});
+function installApp() {
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+  document.getElementById('install-banner').style.display = 'none';
+}
+
+render();
+</script>
+</body>
+</html>
